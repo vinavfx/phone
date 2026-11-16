@@ -19,6 +19,7 @@ public final class SyncService extends Service {
     private HttpServer server;
     private WifiManager.WifiLock wifiLock;
     private PowerManager.WakeLock wakeLock;
+    private WirelessAdb wirelessAdb;
 
     static void start(Context context) {
         context.startForegroundService(new Intent(context, SyncService.class));
@@ -29,6 +30,7 @@ public final class SyncService extends Service {
         super.onCreate();
         startForeground(1, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         acquireLocks();
+        wirelessAdb = WirelessAdb.start(this);
         server = new HttpServer(new SmsRepository(this), Tokens.get(this));
         try {
             server.start();
@@ -45,6 +47,9 @@ public final class SyncService extends Service {
     @Override
     public void onDestroy() {
         server.stop();
+        if (wirelessAdb != null) {
+            wirelessAdb.stop();
+        }
         wifiLock.release();
         wakeLock.release();
         super.onDestroy();

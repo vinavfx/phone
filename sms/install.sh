@@ -13,6 +13,7 @@ readonly PERMISSIONS=(
     android.permission.READ_SMS
     android.permission.READ_CONTACTS
     android.permission.POST_NOTIFICATIONS
+    android.permission.WRITE_SECURE_SETTINGS
 )
 
 select_device() {

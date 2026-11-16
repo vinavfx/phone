@@ -16,9 +16,12 @@ Instala el comando `ph` en `~/.local/bin`, disponible en zsh sin configuración 
 | `ph code -a`      | Todos los códigos recibidos                                              |
 | `ph code SERVICE` | Filtra por servicio, por ejemplo `ph code whatsapp`                      |
 | `ph pay`          | Abre Mi Banco por adb (USB o Wi‑Fi), ingresa el PIN y abre el escáner QR |
+| `ph connect`      | Conecta adb por Wi‑Fi                                                    |
 
-`ph pay` lee el PIN de `~/.config/ph/config.json` (`bank_pin`); si no existe, lo pide y lo guarda con permisos 600. Sin USB se conecta a
-`host:5555` (IP de `sms/`); tras cada reinicio del teléfono, conéctalo por USB y ejecuta `adb tcpip 5555`.
+`ph pay` lee el PIN de `~/.config/ph/config.json` (`bank_pin`); si no existe, lo pide y lo guarda con permisos 600.
+
+Sin USB, `ph pay` y `ph connect` se conectan a `host:5555` (IP de `sms/`). Si no responde (tras reiniciar el teléfono), buscan el puerto de
+la depuración inalámbrica, que SMS Sync mantiene activa, y vuelven a abrir el `5555`.
 
 Reconoce Banco de Chile (pago, transferencia, registro en la app, autorización móvil), BancoEstado (pago, cambio de clave), SII, WhatsApp,
 Entel, Uber, GoDaddy y Capital.com. Otros códigos se detectan de forma genérica con el remitente como servicio. Las reglas están en

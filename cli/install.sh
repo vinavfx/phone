@@ -12,7 +12,7 @@ if [[ ! -f "$HOME/.config/sms/config.json" ]]; then
 fi
 
 mkdir -p "$APP_DIR" "$(dirname -- "$LAUNCHER")"
-cp ph.py codes.py pay.py ../sms/linux/client.py "$APP_DIR/"
+cp ph.py codes.py pay.py device.py ../sms/linux/client.py "$APP_DIR/"
 printf '#!/usr/bin/env bash\nexec /usr/bin/python3 "%s/ph.py" "$@"\n' "$APP_DIR" \
     >"$LAUNCHER"
 chmod +x "$LAUNCHER"

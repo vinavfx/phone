@@ -5,7 +5,8 @@ from datetime import datetime
 
 from client import PhoneClient, load_config  # type: ignore
 from codes import extract  # type: ignore
-from pay import PayError, run_pay  # type: ignore
+from device import DeviceError, connect  # type: ignore
+from pay import run_pay  # type: ignore
 
 COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
 BOLD = "1"
@@ -88,15 +89,30 @@ def run_code(client, args):
     return 0
 
 
-def pay():
-    print("Opening Mi Banco QR scanner...")
+def adb_command(action, done):
     try:
-        run_pay()
-    except (OSError, PayError) as error:
+        action()
+    except (OSError, DeviceError) as error:
         print(paint(str(error), RED), file=sys.stderr)
         return 1
-    print(paint("●", GREEN), "Scanner ready. Point the phone at the QR code.")
+    print(paint("●", GREEN), done())
     return 0
+
+
+def pay():
+    print("Opening Mi Banco QR scanner...", flush=True)
+    return adb_command(
+        run_pay, lambda: "Scanner ready. Point the phone at the QR code."
+    )
+
+
+def adb_connect():
+    return adb_command(
+        connect, lambda: f"adb connected to {os.environ['ANDROID_SERIAL']}"
+    )
+
+
+ADB_COMMANDS = {"pay": pay, "connect": adb_connect}
 
 
 def parser():
@@ -115,14 +131,19 @@ def parser():
         help="Open Mi Banco and start scanning a QR code to pay (adb).",
         description="Unlock Mi Banco over adb and open the QR payment scanner.",
     )
+    commands.add_parser(
+        "connect",
+        help="Connect adb over Wi-Fi (finds the wireless debugging port).",
+        description="Connect adb to the phone over Wi-Fi.",
+    )
     return root
 
 
 def main():
     root = parser()
     args = root.parse_args()
-    if args.command == "pay":
-        return pay()
+    if args.command in ADB_COMMANDS:
+        return ADB_COMMANDS[args.command]()
     try:
         client = PhoneClient(load_config())
     except (OSError, ValueError):

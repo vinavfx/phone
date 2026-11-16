@@ -1,16 +1,13 @@
 import getpass
 import json
-import os
-import subprocess
 import time
 from pathlib import Path
 
-from client import load_config  # type: ignore
+from device import DeviceError, adb, connect  # type: ignore
 
 PACKAGE = "cl.bancochile.mi_banco"
 CONFIG = Path.home() / ".config" / "ph" / "config.json"
 TIMEOUT = 40
-WIFI_PORT = 5555
 
 KEYPAD = {
     "1": (138, 787),
@@ -28,15 +25,8 @@ PAY_WITH_QR = (596, 872)
 CLOSE_BANNER = (679, 199)
 
 
-class PayError(Exception):
+class PayError(DeviceError):
     pass
-
-
-def adb(*args):
-    result = subprocess.run(["adb", *args], capture_output=True)
-    if result.returncode != 0:
-        raise PayError(result.stderr.decode().strip() or "adb failed")
-    return result.stdout
 
 
 def tap(point):
@@ -115,26 +105,6 @@ def open_scanner(pin):
             tap(CLOSE_BANNER)
             unknown = 0
     raise PayError("Timed out waiting for the QR scanner.")
-
-
-def connected():
-    lines = adb("devices").decode().split("\n")[1:]
-    serials = [line.split("\t")[0] for line in lines if line.endswith("\tdevice")]
-    if serials:
-        os.environ["ANDROID_SERIAL"] = serials[0]
-    return bool(serials)
-
-
-def connect():
-    if connected():
-        return
-    address = f"{load_config()['host']}:{WIFI_PORT}"
-    adb("connect", address)
-    if not connected():
-        raise PayError(
-            f"Phone not reachable over adb at {address}. "
-            f"Plug it in by USB once and run: adb tcpip {WIFI_PORT}"
-        )
 
 
 def run_pay():
