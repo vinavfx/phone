@@ -5,6 +5,7 @@ from datetime import datetime
 
 from client import PhoneClient, load_config  # type: ignore
 from codes import extract  # type: ignore
+from pay import PayError, run_pay  # type: ignore
 
 COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
 BOLD = "1"
@@ -87,6 +88,17 @@ def run_code(client, args):
     return 0
 
 
+def pay():
+    print("Opening Mi Banco QR scanner...")
+    try:
+        run_pay()
+    except (OSError, PayError) as error:
+        print(paint(str(error), RED), file=sys.stderr)
+        return 1
+    print(paint("●", GREEN), "Scanner ready. Point the phone at the QR code.")
+    return 0
+
+
 def parser():
     root = argparse.ArgumentParser(prog="ph", description="Phone command line tools.")
     commands = root.add_subparsers(dest="command", title="commands", metavar="COMMAND")
@@ -98,12 +110,19 @@ def parser():
     code.add_argument("service", nargs="?", help="Filter by service, e.g. whatsapp.")
     code.add_argument("-a", "--all", action="store_true", help="List every code.")
     code.set_defaults(handler=run_code)
+    commands.add_parser(
+        "pay",
+        help="Open Mi Banco and start scanning a QR code to pay (adb).",
+        description="Unlock Mi Banco over adb and open the QR payment scanner.",
+    )
     return root
 
 
 def main():
     root = parser()
     args = root.parse_args()
+    if args.command == "pay":
+        return pay()
     try:
         client = PhoneClient(load_config())
     except (OSError, ValueError):
