@@ -20,8 +20,9 @@ Instala el comando `ph` en `~/.local/bin`, disponible en zsh sin configuración 
 
 `ph pay` lee el PIN de `~/.config/ph/config.json` (`bank_pin`); si no existe, lo pide y lo guarda con permisos 600.
 
-Sin USB, `ph pay` y `ph connect` se conectan a `host:5555` (IP de `sms/`). Si no responde (tras reiniciar el teléfono), buscan el puerto de
-la depuración inalámbrica, que SMS Sync mantiene activa, y vuelven a abrir el `5555`.
+Sin USB, `ph pay` y `ph connect` se conectan a `host:5555` (IP de `sms/`). Si esa IP no responde, todos los comandos buscan el teléfono en
+la red `/24` local y guardan la nueva IP. Si el `5555` no responde (tras reiniciar el teléfono), buscan el puerto de la depuración
+inalámbrica, que SMS Sync mantiene activa, y vuelven a abrir el `5555`.
 
 Reconoce Banco de Chile (pago, transferencia, registro en la app, autorización móvil), BancoEstado (pago, cambio de clave), SII, WhatsApp,
 Entel, Uber, GoDaddy y Capital.com. Otros códigos se detectan de forma genérica con el remitente como servicio. Las reglas están en

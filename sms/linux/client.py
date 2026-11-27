@@ -1,7 +1,6 @@
 import ipaddress
 import json
 import socket
-import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -39,17 +38,15 @@ class PhoneClient:
         return self.call(path)["messages"]
 
     def call(self, path):
-        try:
-            return self.request(self.host, path)
-        except urllib.error.HTTPError:
-            raise
-        except OSError:
-            host = self.discover()
-            if host is None:
-                raise
+        if not self.probe(self.host):
+            self.relocate()
+        return self.request(self.host, path)
+
+    def relocate(self):
+        host = self.discover()
+        if host is not None and host != self.host:
             self.config["host"] = host
             save_config(self.config)
-            return self.request(host, path)
 
     def request(self, host, path, timeout=15):
         headers = {"Authorization": f"Bearer {self.config['token']}"}

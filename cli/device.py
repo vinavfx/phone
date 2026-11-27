@@ -3,7 +3,7 @@ import os
 import subprocess
 import time
 
-from client import load_config  # type: ignore
+from client import PhoneClient, load_config  # type: ignore
 
 LEGACY_PORT = 5555
 SCAN_PORTS = range(32768, 61000)
@@ -73,7 +73,10 @@ def attach_wireless_debugging(host):
 def connect():
     if connected():
         return os.environ["ANDROID_SERIAL"]
-    host = load_config()["host"]
+    client = PhoneClient(load_config())
+    if not client.probe(client.host):
+        client.relocate()
+    host = client.host
     if attach(f"{host}:{LEGACY_PORT}") or attach_wireless_debugging(host):
         return os.environ["ANDROID_SERIAL"]
     raise DeviceError(
