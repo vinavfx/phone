@@ -85,7 +85,7 @@ def enter_pin(pin):
         time.sleep(0.3)
 
 
-def open_scanner(pin):
+def open_app(pin, goal):
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
     deadline = time.monotonic() + TIMEOUT
@@ -94,7 +94,7 @@ def open_scanner(pin):
         time.sleep(1.5)
         state = classify(screen())
         unknown = unknown + 1 if state == "other" else 0
-        if state == "scanner":
+        if state == goal:
             return
         if state == "pin":
             enter_pin(pin)
@@ -104,11 +104,11 @@ def open_scanner(pin):
         elif unknown >= 2:
             tap(CLOSE_BANNER)
             unknown = 0
-    raise PayError("Timed out waiting for the QR scanner.")
+    raise PayError(f"Timed out waiting for the Mi Banco {goal} screen.")
 
 
 def run_pay():
     connect()
     pin = load_pin()
     wake()
-    open_scanner(pin)
+    open_app(pin, "scanner")

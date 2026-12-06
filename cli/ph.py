@@ -7,6 +7,7 @@ from client import PhoneClient, load_config  # type: ignore
 from codes import extract  # type: ignore
 from device import DeviceError, connect  # type: ignore
 from pay import run_pay  # type: ignore
+from transfer import money, prepare, send  # type: ignore
 
 COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
 BOLD = "1"
@@ -20,10 +21,6 @@ RED = "1;31"
 
 def paint(text, style):
     return f"\033[{style}m{text}\033[0m" if COLOR else text
-
-
-def money(amount):
-    return "$" + f"{amount:,}".replace(",", ".")
 
 
 def ago(milliseconds):
@@ -106,6 +103,33 @@ def pay():
     )
 
 
+def transfer(args):
+    print(f"Preparing transfer of {money(args.amount)} to {args.recipient}...")
+    try:
+        print(paint(prepare(args.recipient, args.amount), YELLOW))
+        if args.prepare:
+            print("Ready. Authorize with: ph authorize CODE")
+            return 0
+        code = input("Digipass code (empty to cancel): ").strip()
+        if not code:
+            print("Cancelled. Nothing was sent.")
+            return 1
+        print(paint("●", GREEN), send(code))
+    except (OSError, DeviceError) as error:
+        print(paint(str(error), RED), file=sys.stderr)
+        return 1
+    return 0
+
+
+def authorize(args):
+    try:
+        print(paint("●", GREEN), send(args.code))
+    except (OSError, DeviceError) as error:
+        print(paint(str(error), RED), file=sys.stderr)
+        return 1
+    return 0
+
+
 def adb_connect():
     return adb_command(
         connect, lambda: f"adb connected to {os.environ['ANDROID_SERIAL']}"
@@ -131,6 +155,26 @@ def parser():
         help="Open Mi Banco and start scanning a QR code to pay (adb).",
         description="Unlock Mi Banco over adb and open the QR payment scanner.",
     )
+    send_money = commands.add_parser(
+        "transfer",
+        help="Transfer money to a saved recipient with Mi Banco (adb).",
+        description="Transfer pesos to a recipient from ~/.config/ph/config.json.",
+    )
+    send_money.add_argument("recipient", help="Recipient alias, e.g. mama.")
+    send_money.add_argument("amount", type=int, help="Amount in pesos.")
+    send_money.add_argument(
+        "--prepare",
+        action="store_true",
+        help="Stop at the confirmation screen; finish with ph authorize.",
+    )
+    send_money.set_defaults(handler=transfer)
+    approve = commands.add_parser(
+        "authorize",
+        help="Authorize the prepared transfer with a Digipass code (adb).",
+        description="Enter the Digipass code for a transfer left by --prepare.",
+    )
+    approve.add_argument("code", help="Digipass code.")
+    approve.set_defaults(handler=authorize)
     commands.add_parser(
         "connect",
         help="Connect adb over Wi-Fi (finds the wireless debugging port).",
@@ -142,6 +186,8 @@ def parser():
 def main():
     root = parser()
     args = root.parse_args()
+    if args.command in ("transfer", "authorize"):
+        return args.handler(args)
     if args.command in ADB_COMMANDS:
         return ADB_COMMANDS[args.command]()
     try:
