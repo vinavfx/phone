@@ -46,7 +46,8 @@ def open_contact(name):
     tap_label("A quién deseas transferir")
     type_text(name)
     time.sleep(1.5)
-    back()
+    if keyboard_shown():
+        back()
     tap_label(f"^{re.escape(name)}, ")
 
 
