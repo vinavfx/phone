@@ -4,13 +4,15 @@ import time
 
 from device import DeviceError, adb, connect  # type: ignore
 from pay import CONFIG, PACKAGE, load_pin, open_app, wake  # type: ignore
-from screen import back, find, nodes, press, tap_label, type_text  # type: ignore
+from screen import back, find, nodes, press, tap, tap_label, type_text  # type: ignore
 from screen import wait_for  # type: ignore
 
 RESULT_TIMEOUT = 60
 SUCCESS = r"^Transferencia exitosa$"
 FAILURE = r"(incorrect|inválid|rechaz|no (se )?pudo|error|expirad|bloquead)"
+BUTTON = re.compile(r"^(Botón .*|[A-ZÁÉÍÓÚÑ ]+)$")
 MIPASS_PACKAGE = "cl.bancochile.mi_pass2"
+MIPASS_NOTICES = r"^(CONTINUAR|No permitir)$"
 MIPASS_PROMPTS = r"^(CONTINUAR|No permitir|Ingresar Clave Mi Pass\.)$"
 
 
@@ -114,6 +116,13 @@ def result():
     while time.monotonic() < deadline:
         time.sleep(1)
         items = nodes()
+        notice = find(MIPASS_NOTICES, items)
+        if notice:
+            tap(notice.center)
+            time.sleep(1)
+            press(wait_for("^Botón Autorizar$").center)
+            continue
+        items = [node for node in items if not BUTTON.match(node.label())]
         for pattern, ok in ((SUCCESS, True), (FAILURE, False)):
             node = find(pattern, items)
             if node:
