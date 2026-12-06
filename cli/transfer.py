@@ -78,6 +78,7 @@ def authorize(code):
     if find("^AUTORIZAR CON DIGIPASS$"):
         tap_label("^AUTORIZAR CON DIGIPASS$")
     tap_label("^Digipass$")
+    time.sleep(1.5)
     adb("shell", "input", "keyevent", *["KEYCODE_DEL"] * CLEAR_KEYS)
     type_text(code)
     back()
