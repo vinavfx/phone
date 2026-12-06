@@ -1,0 +1,7 @@
+{
+    "phone-authorize": "bash $PO_ROOT/.po/skills/phone/scripts/ph.sh authorize",
+    "phone-code": "bash $PO_ROOT/.po/skills/phone/scripts/ph.sh code",
+    "phone-connect": "bash $PO_ROOT/.po/skills/phone/scripts/ph.sh connect",
+    "phone-pay": "bash $PO_ROOT/.po/skills/phone/scripts/ph.sh pay",
+    "phone-transfer": "bash $PO_ROOT/.po/skills/phone/scripts/ph.sh transfer --prepare"
+}
