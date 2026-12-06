@@ -37,6 +37,11 @@ def tap(point):
     adb("shell", "input", "tap", str(point[0]), str(point[1]))
 
 
+def press(point):
+    x, y = str(point[0]), str(point[1])
+    adb("shell", "input", "swipe", x, y, x, y, "150")
+
+
 def tap_label(pattern):
     node = wait_for(pattern)
     tap(node.center)

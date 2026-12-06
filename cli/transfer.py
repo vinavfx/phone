@@ -4,12 +4,14 @@ import time
 
 from device import DeviceError, adb, connect  # type: ignore
 from pay import CONFIG, PACKAGE, load_pin, open_app, wake  # type: ignore
-from screen import back, find, nodes, tap_label, type_text, wait_for  # type: ignore
+from screen import back, find, nodes, press, tap_label, type_text  # type: ignore
+from screen import wait_for  # type: ignore
 
 RESULT_TIMEOUT = 60
 SUCCESS = r"^Transferencia exitosa$"
-FAILURE = r"(incorrect|inválid|rechaz|no (se )?pudo|error|debes ingresar)"
-CLEAR_KEYS = 12
+FAILURE = r"(incorrect|inválid|rechaz|no (se )?pudo|error|expirad|bloquead)"
+MIPASS_PACKAGE = "cl.bancochile.mi_pass2"
+MIPASS_PROMPTS = r"^(CONTINUAR|No permitir|Ingresar Clave Mi Pass\.)$"
 
 
 class TransferError(DeviceError):
@@ -74,16 +76,37 @@ def confirmation(recipient, amount):
     return summary
 
 
-def authorize(code):
-    if find("^AUTORIZAR CON DIGIPASS$"):
-        tap_label("^AUTORIZAR CON DIGIPASS$")
-    tap_label("^Digipass$")
-    time.sleep(1.5)
-    adb("shell", "input", "keyevent", *["KEYCODE_DEL"] * CLEAR_KEYS)
-    type_text(code)
-    back()
-    wait_for("^" + "•" * len(code) + "$", timeout=5)
-    tap_label("^AUTORIZAR$")
+def load_mipass_pin():
+    pin = json.loads(CONFIG.read_text()).get("mipass_pin")
+    if not pin:
+        raise TransferError(f"No mipass_pin configured in {CONFIG}.")
+    return pin
+
+
+def keyboard_shown():
+    return b"mInputShown=true" in adb("shell", "dumpsys", "input_method")
+
+
+def open_mipass_prompt():
+    tap_label("^AUTORIZAR CON MI PASS$")
+    while True:
+        prompt = wait_for(MIPASS_PROMPTS).label()
+        if prompt == "Ingresar Clave Mi Pass.":
+            return
+        tap_label(f"^{prompt}$")
+        time.sleep(1)
+
+
+def authorize(pin):
+    open_mipass_prompt()
+    tap_label(r"^Ingresar Clave Mi Pass\.$")
+    time.sleep(1)
+    type_text(pin)
+    wait_for("^" + "•" * len(pin) + "$", timeout=5)
+    if keyboard_shown():
+        back()
+        time.sleep(1)
+    press(wait_for("^Botón Autorizar$").center)
 
 
 def result():
@@ -110,14 +133,11 @@ def prepare(alias, amount):
     return confirmation(recipient, amount)
 
 
-def send(code):
-    connect()
-    wake()
-    if not find("(^AUTORIZAR CON DIGIPASS$|^Digipass$)"):
-        raise TransferError("No prepared transfer on screen. Nothing was sent.")
-    authorize(code)
+def send():
+    authorize(load_mipass_pin())
     ok, message = result()
     adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "force-stop", MIPASS_PACKAGE)
     if not ok:
         raise TransferError(message)
     return message

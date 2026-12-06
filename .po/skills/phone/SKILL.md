@@ -11,11 +11,8 @@ El usuario no toca el teléfono: los comandos lo controlan por adb vía Wi‑Fi.
 
 Destinatarios (alias) en `~/.config/ph/config.json` → `recipients`: `mama`, `papa`, `pola`, `tono`. Monto en pesos, sin puntos.
 
-1. `run phone-transfer ALIAS MONTO`: deja la transferencia en la confirmación y muestra el resumen; no envía nada.
-2. Muestra el resumen al usuario y pídele el código de 6 dígitos del Digipass (el aparato físico). Vence en pocos segundos: pídelo después
-   de preparar.
-3. `run phone-authorize CODIGO`: autoriza y confirma con «Transferencia exitosa». Nunca lo repitas si el resultado es dudoso; revisa antes
-   la pantalla (sin volver a autorizar) para no transferir dos veces.
+`run phone-transfer ALIAS MONTO`: transfiere y autoriza con Mi Pass (clave `mipass_pin`), sin pedir nada al usuario; termina con
+«Transferencia exitosa». Si el resultado es dudoso, no lo repitas: revisa los movimientos en Mi Banco para no transferir dos veces.
 
 ## Otros comandos
 
