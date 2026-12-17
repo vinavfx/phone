@@ -13,7 +13,7 @@ fi
 
 mkdir -p "$APP_DIR" "$(dirname -- "$LAUNCHER")"
 cp ph.py codes.py pay.py device.py screen.py transfer.py ../sms/linux/client.py "$APP_DIR/"
-printf '#!/usr/bin/env bash\nexec /usr/bin/python3 "%s/ph.py" "$@"\n' "$APP_DIR" \
-    >"$LAUNCHER"
+printf '%s\n' '#!/usr/bin/env bash' \
+    'exec /usr/bin/python3 "$HOME/.local/share/ph/ph.py" "$@"' >"$LAUNCHER"
 chmod +x "$LAUNCHER"
 printf 'Installed. Run: ph code\n'
