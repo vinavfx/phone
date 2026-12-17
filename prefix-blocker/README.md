@@ -54,7 +54,7 @@ hace falta recompilar ni descargar herramientas de desarrollo.
 3. Ejecuta:
 
 ```bash
-cd /home/pancho/Documents/develop/phone/prefix-blocker
+cd ~/Documents/develop/phone/prefix-blocker
 ./install.sh
 ```
 
@@ -62,8 +62,8 @@ Si hay varios dispositivos, consulta `adb devices -l` y usa `./install.sh SERIAL
 comprueba la conexión y Android 9 o posterior, instala o actualiza sin borrar la lista y abre la aplicación. Después, activa el filtro y
 añade los prefijos siguiendo la sección **Uso**. Las instalaciones nuevas comienzan sin prefijos.
 
-Para pedírmelo después: **«Instala Prefix Blocker del repositorio /home/pancho/Documents/develop/phone/prefix-blocker en el teléfono
-conectado por USB y ayúdame a activar el filtro»**.
+Para pedírmelo después: **«Instala Prefix Blocker del repositorio ~/Documents/develop/phone/prefix-blocker en el teléfono conectado por USB
+y ayúdame a activar el filtro»**.
 
 Para compartirla, basta copiar la APK; su instalación directa requiere permitir aplicaciones de esa fuente. El SDK y `.tools/` no son
 necesarios para instalarla. Los artefactos de `dist/` se conservan localmente, pero no están versionados en Git.
