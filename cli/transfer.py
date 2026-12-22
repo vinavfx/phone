@@ -42,13 +42,12 @@ def find_recipient(alias):
 def open_contact(name):
     tap_label("^TransferenciaTapBar$")
     wait_for("Desde qué cuenta quieres transferir")
-    tap_label("^Todos$")
     tap_label("A quién deseas transferir")
     type_text(name)
     time.sleep(1.5)
     if keyboard_shown():
         back()
-    tap_label(f"^{re.escape(name)}, ")
+    tap_label(f"^([^,]+, )?{re.escape(name)}, ")
 
 
 def select_account(digits):

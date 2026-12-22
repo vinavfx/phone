@@ -26,8 +26,8 @@ dígitos de la cuenta (`account`). Antes de autorizar comprueba en el resumen no
 su clave (`mipass_pin`).
 
 Sin USB, `ph pay` y `ph connect` se conectan a `host:5555` (IP de `sms/`). Si esa IP no responde, todos los comandos buscan el teléfono en
-la red `/24` local y guardan la nueva IP. Si el `5555` no responde (tras reiniciar el teléfono), buscan el puerto de la depuración
-inalámbrica, que SMS Sync mantiene activa, y vuelven a abrir el `5555`.
+la red `/24` local y guardan la nueva IP. Si el `5555` no responde (tras reiniciar el teléfono), piden a SMS Sync que active la depuración
+inalámbrica (`POST /adb`), buscan su puerto y vuelven a abrir el `5555`.
 
 Reconoce Banco de Chile (pago, transferencia, registro en la app, autorización móvil), BancoEstado (pago, cambio de clave), SII, WhatsApp,
 Entel, Uber, GoDaddy y Capital.com. Otros códigos se detectan de forma genérica con el remitente como servicio. Las reglas están en

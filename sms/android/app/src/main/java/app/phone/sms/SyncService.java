@@ -31,7 +31,8 @@ public final class SyncService extends Service {
         startForeground(1, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         acquireLocks();
         wirelessAdb = WirelessAdb.start(this);
-        server = new HttpServer(new SmsRepository(this), Tokens.get(this));
+        server = new HttpServer(new SmsRepository(this), Tokens.get(this),
+                () -> WirelessAdb.enable(getContentResolver()));
         try {
             server.start();
         } catch (IOException exception) {

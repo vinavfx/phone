@@ -8,8 +8,9 @@ from client import PhoneClient, load_config  # type: ignore
 LEGACY_PORT = 5555
 SCAN_PORTS = range(32768, 61000)
 SKIP_PORTS = {8765}
-SCAN_LIMIT = 900
-SCAN_TIMEOUT = 0.3
+SCAN_LIMIT = 100
+SCAN_TIMEOUT = 1
+READY_ATTEMPTS = 10
 
 
 class DeviceError(Exception):
@@ -40,6 +41,17 @@ def attach(address):
     return connected()
 
 
+def wait_ready(address):
+    for _ in range(READY_ATTEMPTS):
+        time.sleep(1.5)
+        try:
+            adb("-s", address, "shell", "true")
+            return True
+        except DeviceError:
+            continue
+    return False
+
+
 async def probe(host, port, limit):
     async with limit:
         try:
@@ -65,9 +77,17 @@ def attach_wireless_debugging(host):
             time.sleep(2)
             if attach(f"{host}:{LEGACY_PORT}"):
                 adb("disconnect", f"{host}:{port}")
-                return True
+                return wait_ready(f"{host}:{LEGACY_PORT}")
             return attach(f"{host}:{port}")
     return False
+
+
+def enable_wireless_debugging(client):
+    try:
+        client.enable_adb()
+    except OSError as error:
+        raise DeviceError(f"SMS Sync could not enable wireless debugging: {error}")
+    time.sleep(2)
 
 
 def connect():
@@ -77,7 +97,10 @@ def connect():
     if not client.probe(client.host):
         client.relocate()
     host = client.host
-    if attach(f"{host}:{LEGACY_PORT}") or attach_wireless_debugging(host):
+    if attach(f"{host}:{LEGACY_PORT}"):
+        return os.environ["ANDROID_SERIAL"]
+    enable_wireless_debugging(client)
+    if attach_wireless_debugging(host):
         return os.environ["ANDROID_SERIAL"]
     raise DeviceError(
         f"Phone not reachable over adb at {host}. "
