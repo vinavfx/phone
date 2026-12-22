@@ -54,10 +54,20 @@ async def scan(host):
     return [port for port in found if port]
 
 
-def find_address(host):
+def enable_wireless_debugging(client):
+    try:
+        client.enable_adb()
+    except OSError as error:
+        raise WifiError(f"SMS Sync could not enable wireless debugging: {error}")
+    time.sleep(2)
+
+
+def find_address(client):
+    host = client.host
     legacy = f"{host}:{ADB_PORT}"
     if attach(legacy):
         return legacy
+    enable_wireless_debugging(client)
     for port in asyncio.run(scan(host)):
         address = f"{host}:{port}"
         if attach(address):
@@ -70,7 +80,7 @@ def connect_wifi():
     if not client.probe(client.host):
         client.relocate()
     for _ in range(CONNECT_ATTEMPTS):
-        address = find_address(client.host)
+        address = find_address(client)
         if address:
             return address
         time.sleep(1)
