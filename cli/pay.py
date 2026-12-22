@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 from device import DeviceError, adb, connect  # type: ignore
+from screen import back, find, nodes  # type: ignore
 
 PACKAGE = "cl.bancochile.mi_banco"
 CONFIG = Path.home() / ".config" / "ph" / "config.json"
@@ -85,6 +86,14 @@ def enter_pin(pin):
         time.sleep(0.3)
 
 
+def leave_unknown_screen():
+    items = [node for node in nodes() if node.label()]
+    if find("^Configuraciones$", items):
+        back()
+    elif items:
+        tap(CLOSE_BANNER)
+
+
 def open_app(pin, goal):
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
@@ -102,7 +111,7 @@ def open_app(pin, goal):
         elif state == "home":
             tap(PAY_WITH_QR)
         elif unknown >= 2:
-            tap(CLOSE_BANNER)
+            leave_unknown_screen()
             unknown = 0
     raise PayError(f"Timed out waiting for the Mi Banco {goal} screen.")
 

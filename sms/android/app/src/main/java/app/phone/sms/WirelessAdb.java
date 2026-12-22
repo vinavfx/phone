@@ -34,14 +34,18 @@ final class WirelessAdb extends ConnectivityManager.NetworkCallback {
         return callback;
     }
 
+    static void enable(ContentResolver resolver) {
+        if (Settings.Global.getInt(resolver, SETTING, 0) != 1) {
+            Settings.Global.putInt(resolver, SETTING, 1);
+        }
+    }
+
     void stop() {
         connectivity.unregisterNetworkCallback(this);
     }
 
     @Override
     public void onAvailable(Network network) {
-        if (Settings.Global.getInt(resolver, SETTING, 0) != 1) {
-            Settings.Global.putInt(resolver, SETTING, 1);
-        }
+        enable(resolver);
     }
 }

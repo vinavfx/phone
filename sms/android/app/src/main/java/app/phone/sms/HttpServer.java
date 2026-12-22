@@ -25,11 +25,13 @@ final class HttpServer {
 
     private final SmsRepository sms;
     private final byte[] token;
+    private final Runnable enableAdb;
     private final ExecutorService pool = Executors.newFixedThreadPool(4);
     private ServerSocket server;
 
-    HttpServer(SmsRepository sms, String token) {
+    HttpServer(SmsRepository sms, String token, Runnable enableAdb) {
         this.sms = sms;
+        this.enableAdb = enableAdb;
         this.token = token.getBytes(StandardCharsets.UTF_8);
     }
 
@@ -103,6 +105,10 @@ final class HttpServer {
             long since = Long.parseLong(value(query, "since", "0"));
             int limit = Integer.parseInt(value(query, "limit", "2000"));
             return new JSONObject().put("messages", sms.messages(since, limit));
+        }
+        if (method.equals("POST") && path.equals("/adb")) {
+            enableAdb.run();
+            return new JSONObject().put("ok", true);
         }
         return error("not found");
     }

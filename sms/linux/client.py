@@ -42,16 +42,19 @@ class PhoneClient:
             self.relocate()
         return self.request(self.host, path)
 
+    def enable_adb(self):
+        return self.request(self.host, "/adb", method="POST")
+
     def relocate(self):
         host = self.discover()
         if host is not None and host != self.host:
             self.config["host"] = host
             save_config(self.config)
 
-    def request(self, host, path, timeout=15):
+    def request(self, host, path, timeout=15, method="GET"):
         headers = {"Authorization": f"Bearer {self.config['token']}"}
         url = f"http://{host}:{PORT}{path}"
-        request = urllib.request.Request(url, headers=headers)
+        request = urllib.request.Request(url, headers=headers, method=method)
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.loads(response.read())
 
